@@ -47,7 +47,7 @@ Legacy aliases still read by the code, kept for compatibility and not needed in 
 | Purpose | Path | LOCAL | DEV | PROD |
 |---|---|---|---|---|
 | OAuth callback | `/auth/callback` | `http://localhost:5173/auth/callback` | `https://recruiter-dev.copilotnora.com/auth/callback` | `https://recruiter.copilotnora.com/auth/callback` |
-| Sign-out | `/` | `http://localhost:5173/` | `https://recruiter-dev.copilotnora.com/` | `https://recruiter.copilotnora.com/` |
+| Sign-out (DEV/PROD) | `/login` | `http://localhost:5173/` (unchanged local value) | `https://recruiter-dev.copilotnora.com/login` | `https://recruiter.copilotnora.com/login` |
 
 Each URL must also be registered as an allowed callback / sign-out URL on that environment's Recruiter Cognito app client (done in Cognito, outside this repository).
 
@@ -112,7 +112,7 @@ Set the variables for **both** the Production and Preview environments of each p
 | `VITE_COGNITO_CLIENT_ID` | `<dev-recruiter-app-client-id>` |
 | `VITE_COGNITO_DOMAIN` | `<dev-cognito-domain>` |
 | `VITE_COGNITO_REDIRECT_URL` | `https://recruiter-dev.copilotnora.com/auth/callback` |
-| `VITE_COGNITO_SIGNOUT_URL` | `https://recruiter-dev.copilotnora.com/` |
+| `VITE_COGNITO_SIGNOUT_URL` | `https://recruiter-dev.copilotnora.com/login` |
 | `VITE_TERMS_URL` | optional |
 
 ### PROD variables (project `copilotnora-recruiter-prod`)
@@ -125,7 +125,7 @@ Set the variables for **both** the Production and Preview environments of each p
 | `VITE_COGNITO_CLIENT_ID` | `<prod-recruiter-app-client-id>` |
 | `VITE_COGNITO_DOMAIN` | `<prod-cognito-domain>` |
 | `VITE_COGNITO_REDIRECT_URL` | `https://recruiter.copilotnora.com/auth/callback` |
-| `VITE_COGNITO_SIGNOUT_URL` | `https://recruiter.copilotnora.com/` |
+| `VITE_COGNITO_SIGNOUT_URL` | `https://recruiter.copilotnora.com/login` |
 | `VITE_TERMS_URL` | optional |
 
 Do not set `VITE_USE_MOCK_API` or `VITE_DEV_RECRUITER_ID` in either project. If the build needs a specific Node version, add `NODE_VERSION` (not a `VITE_` variable, not bundled).
@@ -137,7 +137,7 @@ Validation lives in [`config/validateEnv.ts`](../config/validateEnv.ts) and is c
 | Mode | Checks |
 |---|---|
 | `localdev` (LOCAL) | `VITE_APP_ENV` is `local`. Nothing else is required; existing local values keep working. |
-| `development` (DEV) | All required variables present and non-empty. `VITE_APP_ENV=development`. `VITE_API_BASE_URL` is exactly `https://api-dev.copilotnora.com`. Callback is exactly `https://recruiter-dev.copilotnora.com/auth/callback`; sign-out is exactly `https://recruiter-dev.copilotnora.com/`. |
+| `development` (DEV) | All required variables present and non-empty. `VITE_APP_ENV=development`. `VITE_API_BASE_URL` is exactly `https://api-dev.copilotnora.com`. Callback is exactly `https://recruiter-dev.copilotnora.com/auth/callback`; sign-out is exactly `https://recruiter-dev.copilotnora.com/login`. |
 | `production` (PROD) | Same, with `production`, `https://api.copilotnora.com`, and `https://recruiter.copilotnora.com` URLs. |
 | DEV and PROD, additionally | No `VITE_*` value may point at localhost (`localhost`, `127.x.x.x`, `0.0.0.0`, `[::1]`) or at the other deployed environment's hosts. `VITE_USE_MOCK_API=true` and a non-empty `VITE_DEV_RECRUITER_ID` are rejected as LOCAL-only settings. |
 | Any other mode | Rejected with a message listing the supported modes. |
@@ -167,7 +167,7 @@ export VITE_COGNITO_USER_POOL_ID=<dev-user-pool-id>
 export VITE_COGNITO_CLIENT_ID=<dev-recruiter-app-client-id>
 export VITE_COGNITO_DOMAIN=<dev-cognito-domain>
 export VITE_COGNITO_REDIRECT_URL=https://recruiter-dev.copilotnora.com/auth/callback
-export VITE_COGNITO_SIGNOUT_URL=https://recruiter-dev.copilotnora.com/
+export VITE_COGNITO_SIGNOUT_URL=https://recruiter-dev.copilotnora.com/login
 npm run build:dev
 ```
 
@@ -180,7 +180,7 @@ $env:VITE_COGNITO_USER_POOL_ID = '<dev-user-pool-id>'
 $env:VITE_COGNITO_CLIENT_ID = '<dev-recruiter-app-client-id>'
 $env:VITE_COGNITO_DOMAIN = '<dev-cognito-domain>'
 $env:VITE_COGNITO_REDIRECT_URL = 'https://recruiter-dev.copilotnora.com/auth/callback'
-$env:VITE_COGNITO_SIGNOUT_URL = 'https://recruiter-dev.copilotnora.com/'
+$env:VITE_COGNITO_SIGNOUT_URL = 'https://recruiter-dev.copilotnora.com/login'
 npm run build:dev
 ```
 
@@ -216,4 +216,5 @@ After a successful DEV or PROD build, `npm run preview` serves `dist/`. To confi
 | `Unsupported Vite mode` | Vite was run directly with an unknown `--mode`. Use the npm scripts. |
 | `VITE_APP_ENV must be 'local'` | Add `VITE_APP_ENV=local` to `.env.localdev.local`. |
 | Local run ignores `.env.localdev.local` | Start with `npm run dev` (mode `localdev`), not plain `vite`. |
+| Logout lands on the Cognito `/login` page instead of the app | The sign-out URL (`.../login`) is not in the app client's Allowed sign-out URLs, or differs in any character. |
 | Google redirect fails with `redirect_mismatch` | The callback or sign-out URL is not registered on that environment's Recruiter Cognito app client. |

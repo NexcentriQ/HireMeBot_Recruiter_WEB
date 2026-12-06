@@ -16,9 +16,9 @@ const MODE_TO_APP_ENV: Record<string, AppEnvName> = {
   production: 'production',
 }
 
-/** Existing, application-specific auth paths (see .env.example / README). */
+/** Application-specific auth paths. Sign-out lands on /login (registered on the Cognito app client). */
 const CALLBACK_PATH = '/auth/callback'
-const SIGNOUT_PATH = '/'
+const SIGNOUT_PATH = '/login'
 
 const DEPLOYED = {
   development: {

@@ -61,7 +61,7 @@ LOCAL / DEV / PROD configuration, Cloudflare Pages variables and build-time vali
 | `VITE_COGNITO_CLIENT_ID` | Cognito app client ID. |
 | `VITE_COGNITO_DOMAIN` | Cognito Hosted UI domain (`<prefix>.auth.<region>.amazoncognito.com`). |
 | `VITE_COGNITO_REDIRECT_URL` | OAuth redirect — must be `.../auth/callback` and registered on the app client. (`VITE_COGNITO_REDIRECT_URI` is still read as a fallback.) |
-| `VITE_COGNITO_SIGNOUT_URL` | Sign-out redirect — the portal **root** (`.../`), registered on the app client. (`VITE_COGNITO_LOGOUT_URI` is still read as a fallback.) |
+| `VITE_COGNITO_SIGNOUT_URL` | Sign-out redirect — `/login` in DEV and PROD (e.g. `https://recruiter-dev.copilotnora.com/login`), registered on the app client; local may stay at `.../`. (`VITE_COGNITO_LOGOUT_URI` is still read as a fallback.) |
 | `VITE_TERMS_URL` | Optional http(s) link to the recruiter Terms and Conditions on the registration form. |
 | `VITE_USE_MOCK_API` | `true` enables in-memory mock mode (no real sign-in). Local only; a production build never enables it on its own. |
 | `VITE_DEV_RECRUITER_ID` | Local-only dev header mode (see below). Leave blank to use Google sign-in. |
