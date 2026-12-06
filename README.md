@@ -25,22 +25,25 @@ Explicitly **out of scope** for V1: an approval UI (the owner approves recruiter
 # install dependencies
 npm install
 
-# copy environment template
-cp .env.example .env.local
+# copy environment template (LOCAL file, git-ignored)
+cp .env.example .env.localdev.local
+# then set VITE_APP_ENV=local and the other values
 
 # run the dev server (http://localhost:5173)
 npm run dev
 ```
 
-By default `.env.local` ships with `VITE_USE_MOCK_API=true`, so the app runs end-to-end on in-memory sample data — you can sign in and create applications.
+In `.env.localdev.local`, set `VITE_USE_MOCK_API=true` to run on in-memory sample data (the app also does this by default when the variable is unset locally), so the app runs end-to-end on in-memory sample data — you can sign in and create applications.
 
 ## Scripts
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Start Vite dev server |
-| `npm run build` | Type-check, then build to `dist/` |
-| `npm run preview` | Preview the production build locally |
+| `npm run dev` | Start the LOCAL Vite dev server (`--mode localdev`) |
+| `npm run build:dev` | Type-check, then build the DEV deployment to `dist/` |
+| `npm run build:prod` | Type-check, then build the PROD deployment to `dist/` |
+| `npm run build` | Disabled on purpose; prints a hint to use `build:dev` or `build:prod` |
+| `npm run preview` | Preview an existing build in `dist/` |
 | `npm run typecheck` | Run `tsc --noEmit` |
 | `npm run lint` | Run ESLint |
 | `npm run test` | Run Vitest once |
@@ -48,10 +51,11 @@ By default `.env.local` ships with `VITE_USE_MOCK_API=true`, so the app runs end
 
 ## Environment variables
 
-See [`.env.example`](./.env.example). All variables are read via `import.meta.env` and must be prefixed with `VITE_`.
+LOCAL / DEV / PROD configuration, Cloudflare Pages variables and build-time validation are documented in [`docs/FRONTEND_ENVIRONMENT_AND_DEPLOYMENT.md`](./docs/FRONTEND_ENVIRONMENT_AND_DEPLOYMENT.md). See [`.env.example`](./.env.example) for the variable names. All variables are read via `import.meta.env` and must be prefixed with `VITE_`.
 
 | Variable | Purpose |
 |---|---|
+| `VITE_APP_ENV` | `local`, `development` or `production`; must match the Vite mode. |
 | `VITE_API_BASE_URL` | Base URL of the backend API (no trailing slash). |
 | `VITE_COGNITO_USER_POOL_ID` | Cognito user pool ID. |
 | `VITE_COGNITO_CLIENT_ID` | Cognito app client ID. |
@@ -91,7 +95,7 @@ Ensure `ALLOW_DEV_RECRUITER_HEADER=true` is set for the RecruiterLambda in `env.
 
 ### 2. Configure the frontend
 
-In `.env.local`:
+In `.env.localdev.local`:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:3000
@@ -177,7 +181,7 @@ Each account route renders only in the state the backend reported; anything else
 ### Running it locally
 
 1. Backend: `sam local start-api --env-vars env.json` (http://127.0.0.1:3000).
-2. `.env.local`: copy the Cognito block from `.env.example`, set `VITE_USE_MOCK_API=false` and **leave `VITE_DEV_RECRUITER_ID` blank**.
+2. `.env.localdev.local`: add your Cognito values (see `.env.example` for the names), set `VITE_USE_MOCK_API=false` and **leave `VITE_DEV_RECRUITER_ID` blank**.
 3. `npm run dev`, and open **http://localhost:5173** (not 127.0.0.1: the callback and CORS origin are registered for `localhost:5173` only).
 
 Both the Student Portal and this portal use the same Cognito app client. If both run locally they cannot both own port 5173. To run this portal elsewhere, first add that origin's `/auth/callback` and `/` to the app client's callback / sign-out URLs and to the API's `PortalOrigin` CORS setting. Vite falls back to another port when 5173 is busy (`strictPort: false`); that port will fail at the Google redirect.
@@ -244,17 +248,22 @@ The included suite covers the Zod schema validation, mock API behavior (students
 
 The app-level tests mock Amplify and the HTTP layer, so they do not exercise a real Google login, Cognito or the backend; use the manual end-to-end test above for that.
 
-Note: `npm test` reads `.env.local`. With `VITE_USE_MOCK_API=false` set there, the existing wizard test "warns in mock mode" fails; run it with `VITE_USE_MOCK_API=true npx vitest run` or remove the override to see it pass.
+Note: Vitest runs in mode `test` and does not read `.env.localdev.local`. If `VITE_USE_MOCK_API=false` is exported in your shell, the existing wizard test "warns in mock mode" fails; unset it or run `VITE_USE_MOCK_API=true npx vitest run`.
 
 Before marking V1 complete, also run:
 
 ```bash
 npm run typecheck
 npm run lint
-npm run build
+# build with the target environment's variables set; see docs/FRONTEND_ENVIRONMENT_AND_DEPLOYMENT.md
+npm run build:dev   # or npm run build:prod
 ```
 
-## Deployment (Vercel)
+## Deployment
+
+Deployment is on Cloudflare Pages (DEV and PROD projects); see [`docs/FRONTEND_ENVIRONMENT_AND_DEPLOYMENT.md`](./docs/FRONTEND_ENVIRONMENT_AND_DEPLOYMENT.md). The Vercel notes below are from the original setup and are no longer current (`vercel.json` still runs `npm run build`, which is now disabled).
+
+### Vercel (legacy)
 
 1. Create a new Vercel project from the `NexcentriQ/HireMeBot_RECRUITER_WEB` repo.
 2. Framework preset: **Vite**. Build command and output are already set in [`vercel.json`](./vercel.json) (`npm run build` → `dist`).

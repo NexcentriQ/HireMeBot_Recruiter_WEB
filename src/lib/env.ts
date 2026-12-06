@@ -10,7 +10,20 @@ function resolveUseMockApi(): boolean {
   return String(raw).toLowerCase() === 'true'
 }
 
+export type AppEnv = 'local' | 'development' | 'production'
+
+/**
+ * Which environment this build targets (VITE_APP_ENV). `null` when unset or
+ * unrecognised; there is deliberately no default. DEV/PROD builds are
+ * validated at build time (config/validateEnv.ts), so this is always set there.
+ */
+function resolveAppEnv(): AppEnv | null {
+  const raw = import.meta.env.VITE_APP_ENV
+  return raw === 'local' || raw === 'development' || raw === 'production' ? raw : null
+}
+
 export const env = {
+  appEnv: resolveAppEnv(),
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '',
   useMockApi: resolveUseMockApi(),
   /**

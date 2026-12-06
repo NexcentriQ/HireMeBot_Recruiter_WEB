@@ -1,9 +1,10 @@
 node_modules
 dist
 dist-ssr
+# Environment files: never commit real configuration (see docs/FRONTEND_ENVIRONMENT_AND_DEPLOYMENT.md)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 .vite
 *.log
 .DS_Store

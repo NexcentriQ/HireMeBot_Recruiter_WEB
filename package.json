@@ -4,8 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "vite --mode localdev",
+    "build": "node -e \"console.error('npm run build is disabled to avoid building for the wrong environment. Use npm run build:dev (DEV) or npm run build:prod (PROD).'); process.exit(1)\"",
+    "build:dev": "tsc -b && vite build --mode development",
+    "build:prod": "tsc -b && vite build --mode production",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
